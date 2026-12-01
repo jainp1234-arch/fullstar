@@ -1,5 +1,5 @@
 # Build context: repository root (needs ./mvnw and .mvn/).
-FROM --platform=$BUILDPLATFORM eclipse-temurin:21.0.12.1_1-jdk AS build
+FROM --platform=$BUILDPLATFORM eclipse-temurin:21.0.13_9-jdk AS build
 # mvnw needs unzip to verify the pinned .zip distribution (build stage only)
 RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/root/.m2 sh ./mvnw -B -ntp -q -f services/book-re
 # Tesseract 5.5.3 (Tech Stack §7: compiled from the tag, eng + hin from tessdata_best) and cwebp from
 # libwebp 1.6.0 (Plan 5.3), built for the target platform on the same base as the runtime image.
 # Every download is checked against its SHA-256.
-FROM eclipse-temurin:21.0.12.1_1-jre AS tools
+FROM eclipse-temurin:21.0.13_9-jre AS tools
 ARG TESSERACT_VERSION=5.5.3
 ARG TESSERACT_SHA256=9218e62793116d42a9f6d14cd9348518b27f382096eea3d0f2d1a24616bb5884
 ARG LIBWEBP_VERSION=1.6.0
@@ -47,7 +47,7 @@ RUN mkdir -p /opt/tools/share/tessdata \
     && echo "${ENG_SHA256}  /opt/tools/share/tessdata/eng.traineddata" | sha256sum -c - \
     && echo "${HIN_SHA256}  /opt/tools/share/tessdata/hin.traineddata" | sha256sum -c -
 
-FROM eclipse-temurin:21.0.12.1_1-jre
+FROM eclipse-temurin:21.0.13_9-jre
 # Leptonica (and the image libraries it brings) is what the static tesseract and cwebp still link
 RUN apt-get update && apt-get install -y --no-install-recommends libleptonica6 && rm -rf /var/lib/apt/lists/*
 COPY --from=tools /opt/tools/bin/tesseract /opt/tools/bin/cwebp /usr/local/bin/
