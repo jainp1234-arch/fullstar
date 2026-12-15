@@ -1,7 +1,7 @@
 # Build context: workers/reading-checker
 # Plan 8.3: faster-whisper "small" (CPU, int8) is downloaded at a pinned Hugging Face commit when the
 # image is built, so the worker runs without the internet and every image scores the same way.
-FROM python:3.12.15-slim AS base
+FROM python:3.12.16-slim AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY requirements.txt .
